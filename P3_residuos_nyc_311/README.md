@@ -13,6 +13,107 @@ El 311 es el servicio de atención ciudadana de Nueva York. Cuando alguien repor
 | Explorar las cuatro gráficas | Tableau Reader en Windows y el archivo [Residuos_NYC_2025.twbx](Residuos_NYC_2025.twbx) | En el Explorador, abre la carpeta del proyecto y haz doble clic en el archivo. Si Windows pregunta con qué abrirlo, selecciona **Tableau Reader**. También puedes buscar **Tableau Reader** en Inicio y elegir **Archivo → Abrir**. Los datos están dentro del archivo y se puede volver a abrir después de cerrar Databricks. |
 | Compartir con el docente | [Carpeta de entrega en main](https://github.com/NotJcao17/bigdata/tree/main/P3_residuos_nyc_311) | Los archivos se encuentran en la rama principal del repositorio bigdata. |
 
+## Databricks, paso a paso
+
+**Workspace → tu carpeta de usuario → bigdata → P3_residuos_nyc_311 → proyecto_2025.** Es un notebook, un cuaderno que intercala texto, instrucciones de Python o SQL y resultados. El otro cuaderno, piloto_enero, sirvió para ensayar con un mes. Antes se ejecutó desde una carpeta independiente del usuario; la ubicación de la entrega es ahora la que está dentro de bigdata.
+
+1. Abre proyecto_2025 con el enlace de arriba. Deja **actualizar = no** para usar los mismos archivos del análisis. Si la interfaz pide elegir cómputo, selecciona **Serverless**. El cómputo es la máquina que hará las operaciones.
+2. Pulsa **Run all / Ejecutar todo**. Databricks recorre las celdas de arriba abajo. Las de texto explican y las de código trabajan. El botón triangular junto a una celda ejecuta solo esa celda. Si empiezas por la mitad en una sesión nueva, pueden faltar variables creadas más arriba.
+3. Lee las salidas debajo de cada bloque. En exploración se ven las siete columnas, dos folios de ejemplo y las combinaciones de tipo y detalle. Al final se muestran los meses extremos y el distrito con más reportes. También puedes abrir la ejecución guardada y elegir la tarea **anual** para ver los resultados que ya se generaron.
+4. Para encontrar los datos, entra a **Catalog → workspace → p3_residuos_nyc_311**. El catálogo es el contenedor principal y el esquema organiza las tablas de este trabajo. Dentro del volumen **archivos → anual** están los doce CSV mensuales. **archivos → tableau_2025.csv** contiene el resumen. Bajo **Tables** están origen_2025 (326 780 solicitudes), clasificado_2025 (158 419 folios seleccionados) y tableau_2025 (5 022 combinaciones). Una tabla Delta mantiene los datos guardados después de que termina el cómputo.
+5. Al repetir la ejecución se vuelven a escribir esas tres tablas y el CSV del volumen. El archivo .twbx de tu computadora contiene una copia de la captura de la entrega. Para mostrar las gráficas basta abrirlo en Tableau Reader.
+
+Ruta completa de los archivos mensuales: `/Volumes/workspace/p3_residuos_nyc_311/archivos/anual/`. En el código, `workspace.p3_residuos_nyc_311.origen_2025` indica catálogo, esquema y tabla, en ese orden.
+
+## Leer el código de principio a fin
+
+| Bloque del notebook | Qué significa el código y qué conviene mirar |
+|---|---|
+| Bibliotecas y variables | import pone herramientas a disposición de Python. requests consulta la API (la dirección de internet que entrega registros); csv escribe las filas; Path construye rutas; date calcula el periodo; F es el nombre corto para las funciones de PySpark. FIELDS guarda los siete nombres de columna. |
+| descargar(mes, destino) | def define una receta que se puede llamar varias veces. La fecha inicial entra en el filtro y el primer día del mes siguiente queda fuera. En diciembre, el final pasa al 1 de enero de 2026. El otro requisito es agency = DSNY. |
+| consultar y paginar | La función interna consultar envía una petición y devuelve JSON, un formato de campos y valores. Primero solicita count(*) para saber cuántos registros debe recibir. El ciclo while pide hasta 10 000 por página, ordena por folio y avanza el desplazamiento. Retry permite repetir ciertas peticiones si el servidor falla. |
+| Guardar la descarga | DictWriter coloca cada campo en su columna y escribe la cabecera. Mientras llegan datos, se usa un archivo .part. Solo al coincidir la cantidad recibida y esperada se sustituye el CSV definitivo. |
+| Preparar el año | El selector actualizar decide si se usa la copia existente. range(1, 13) recorre enero a diciembre. archivos es una lista de las doce rutas que leerá Spark. |
+| Leer y explorar | spark.read lee los CSV con encabezados y esquema explícito. bronce es el nombre de esa tabla en el código. guardar registra una tabla Delta con overwrite, que reemplaza la versión anterior. printSchema enseña los tipos; isNull cuenta huecos por columna; groupBy y count permiten descubrir las combinaciones originales de tipo y detalle. |
+| Depurar folios | dropDuplicates elimina filas idénticas en los siete campos. countDistinct cuenta folios diferentes. assert detiene la ejecución si un folio tiene versiones en conflicto o falta su identificador. Otro control comprueba agencia y año. |
+| Clasificar | trim quita espacios. isin compara un valor contra una lista; & significa «y» y la barra vertical significa «o». Se definen dos condiciones llamadas limpieza y basura. withColumn y when crean serie. dropna elimina de la selección las filas a las que no se asignó grupo. Antes se comprueba que ningún folio satisfaga ambos. |
+| Preparar la geografía y el mes | upper unifica mayúsculas; regexp_extract separa el número de distrito y la zona; los límites varían según el borough. lpad convierte 1 en 01 para comparar números de dos dígitos. Si algo falla se escribe Sin distrito válido. to_date y trunc agrupan las fechas por mes. plata conserva los folios incluidos. |
+| Contar con SQL | SELECT escoge columnas, GROUP BY reúne filas con los mismos valores y COUNT(*) cuenta cuántos folios hay en cada conjunto. oro es la tabla resumida. SUM(cantidad) permite volver a sumar por mes, distrito, tipo o grupo. Se verifica que haya 24 combinaciones mes-grupo y que los totales coincidan con los folios únicos. |
+| Mostrar y exportar | display muestra tablas bajo la celda. ORDER BY ordena los resultados. El ranking excluye los distritos sin ubicación válida; el total de ciudad los conserva. Solo el resumen se convierte a una tabla de pandas y se escribe en CSV para Tableau. |
+| Revisar días extremos | Se construye un calendario de 365 días. Un left join conserva incluso días sin solicitudes incluidas y fillna asigna cero a esos días. Q1 y Q3 son los percentiles 25 y 75 del conteo diario. Se marcan los días fuera de Q1 − 1,5 × (Q3 − Q1) o Q3 + 1,5 × (Q3 − Q1) para revisión. Se mantienen en el análisis. |
+| Leer los hallazgos | La última celda suma por mes, ordena de mayor a menor y al revés, e imprime máximo, mínimo y distrito líder. Estos valores sustentan las conclusiones de la presentación. |
+
+## Qué traía un registro original
+
+El [catálogo técnico oficial](https://data.cityofnewyork.us/api/views/erm2-nwe9) enumera **44 campos más 4 campos geográficos calculados por el portal**. La consulta de este trabajo pide siete. Los datos descargados conservan los valores originales de esas siete columnas, incluida la hora. Ejemplos reales:
+
+| Campo de la API | Significado | Folio incluido | Folio excluido |
+|---|---|---|---|
+| unique_key | Folio de la solicitud | 63592824 | 63597997 |
+| created_date | Fecha y hora local de creación | 2025-01-01 22:23:08 | 2025-01-02 07:10:10 |
+| agency | Dependencia responsable | DSNY | DSNY |
+| complaint_type | Tipo general («Problem» en el portal) | Dumpster Complaint | Dumpster Complaint |
+| descriptor | Detalle («Problem Detail») | Overflowing dumpster | Blocking Sidewalk or Street |
+| borough | Zona de la ciudad | MANHATTAN | MANHATTAN |
+| community_board | Distrito comunitario | 09 MANHATTAN | 02 MANHATTAN |
+
+La fuente ya trae las palabras en inglés. La columna nueva es serie. Para este tipo, la regla en Python equivale a: «si tipo es Dumpster Complaint y detalle es Overflowing dumpster, contar en basura y recolección». Todo el inventario de decisiones se describe abajo. [Distribución oficial de los 59 distritos entre los cinco boroughs](https://www.nyc.gov/site/communityboards/about/about-nyc-cbs.page).
+
+<details><summary>Ver las 48 columnas que enumera el catálogo de NYC 311</summary>
+
+| Columna en el portal | Nombre en la API | Uso en el proyecto |
+|---|---|---|
+| Unique Key | `unique_key` | Descargada |
+| Created Date | `created_date` | Descargada |
+| Closed Date | `closed_date` | Disponible en la fuente |
+| Agency | `agency` | Descargada |
+| Agency Name | `agency_name` | Disponible en la fuente |
+| Problem (formerly Complaint Type) | `complaint_type` | Descargada |
+| Problem Detail (formerly Descriptor) | `descriptor` | Descargada |
+| Additional Details | `descriptor_2` | Disponible en la fuente |
+| Location Type | `location_type` | Disponible en la fuente |
+| Incident Zip | `incident_zip` | Disponible en la fuente |
+| Incident Address | `incident_address` | Disponible en la fuente |
+| Street Name | `street_name` | Disponible en la fuente |
+| Cross Street 1 | `cross_street_1` | Disponible en la fuente |
+| Cross Street 2 | `cross_street_2` | Disponible en la fuente |
+| Intersection Street 1 | `intersection_street_1` | Disponible en la fuente |
+| Intersection Street 2 | `intersection_street_2` | Disponible en la fuente |
+| Address Type | `address_type` | Disponible en la fuente |
+| City | `city` | Disponible en la fuente |
+| Landmark | `landmark` | Disponible en la fuente |
+| Facility Type | `facility_type` | Disponible en la fuente |
+| Status | `status` | Disponible en la fuente |
+| Due Date | `due_date` | Disponible en la fuente |
+| Resolution Description | `resolution_description` | Disponible en la fuente |
+| Resolution Action Updated Date | `resolution_action_updated_date` | Disponible en la fuente |
+| Community Board | `community_board` | Descargada |
+| Council District | `council_district` | Disponible en la fuente |
+| Police Precinct | `police_precinct` | Disponible en la fuente |
+| BBL | `bbl` | Disponible en la fuente |
+| Borough | `borough` | Descargada |
+| X Coordinate (State Plane) | `x_coordinate_state_plane` | Disponible en la fuente |
+| Y Coordinate (State Plane) | `y_coordinate_state_plane` | Disponible en la fuente |
+| Open Data Channel Type | `open_data_channel_type` | Disponible en la fuente |
+| Park Facility Name | `park_facility_name` | Disponible en la fuente |
+| Park Borough | `park_borough` | Disponible en la fuente |
+| Vehicle Type | `vehicle_type` | Disponible en la fuente |
+| Taxi Company Borough | `taxi_company_borough` | Disponible en la fuente |
+| Taxi Pick Up Location | `taxi_pick_up_location` | Disponible en la fuente |
+| Bridge Highway Name | `bridge_highway_name` | Disponible en la fuente |
+| Bridge Highway Direction | `bridge_highway_direction` | Disponible en la fuente |
+| Road Ramp | `road_ramp` | Disponible en la fuente |
+| Bridge Highway Segment | `bridge_highway_segment` | Disponible en la fuente |
+| Latitude | `latitude` | Disponible en la fuente |
+| Longitude | `longitude` | Disponible en la fuente |
+| Location | `location` | Disponible en la fuente |
+| Community Districts | `:@computed_region_f5dn_yrer` | Calculada por el portal |
+| Borough Boundaries | `:@computed_region_yeji_bk3q` | Calculada por el portal |
+| Police Precincts | `:@computed_region_sbqj_enih` | Calculada por el portal |
+| City Council Districts | `:@computed_region_92fq_4b7q` | Calculada por el portal |
+
+</details>
+
 ## Cómo pasamos de 326 780 a 158 419
 
 La consigna indicó los temas «limpieza» y «basura y recolección». Los dos enlaces asignados llevan al mismo registro. La correspondencia entre sus etiquetas en inglés y los temas de clase es una decisión metodológica del equipo. Primero seleccionamos las solicitudes creadas entre enero y diciembre de 2025 asignadas a Sanidad (DSNY). Después examinamos el tipo de solicitud y, en los casos indicados, su descripción.
@@ -38,7 +139,7 @@ En Tableau, **Zona de la ciudad** elige un borough, una de las cinco grandes div
 ## Abrir los tres entregables
 
 1. **Presentación.** [Descargar la presentación en PowerPoint](Residuos_NYC_2025.pptx).
-2. **Notebook.** [Abrir en el workspace del equipo](https://dbc-b742f173-16f6.cloud.databricks.com/editor/notebooks/1181651870457882?o=7474652868528115) · [Ejecución anual con resultados](https://dbc-b742f173-16f6.cloud.databricks.com/?o=7474652868528115#job/15703177002488/run/606560048366389) · [Código fuente](proyecto_2025.py).
+2. **Notebook.** [Abrir en el workspace del equipo](https://dbc-b742f173-16f6.cloud.databricks.com/editor/notebooks/1181651870457882?o=7474652868528115) · [Ejecución anual con resultados](https://dbc-b742f173-16f6.cloud.databricks.com/?o=7474652868528115#job/470703028953509/run/366932099062126) · [Código fuente](proyecto_2025.py).
 3. **Dashboard.** Descarga [el libro empaquetado de Tableau](Residuos_NYC_2025.twbx) y ábrelo con Tableau Desktop o Reader. Contiene una extracción Hyper de [la tabla agregada anual](tableau_2025.csv). Puedes abrirlo sin una conexión activa a Databricks.
 
 ## La pregunta y los resultados
