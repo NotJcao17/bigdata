@@ -5,8 +5,8 @@
 # MAGIC ¿Cómo variaron las quejas por basura y limpieza durante 2025 y en qué áreas se concentraron?
 # MAGIC Comparamos los doce meses por fecha de creación y localizamos los distritos con más reportes. Una unidad es una solicitud distinta, fechada por su creación en hora local.
 # MAGIC Las dos series proceden de [NYC 311](https://data.cityofnewyork.us/d/erm2-nwe9), restringido al Departamento de Sanidad (DSNY).
-# MAGIC **Para la demostración:** abre este cuaderno dentro de bigdata, deja el selector **actualizar** en **no**, elige cómputo Serverless si se solicita y pulsa **Run all / Ejecutar todo**. Cada bloque de texto explica la celda que sigue. El triángulo de una celda ejecuta solo ese bloque; los bloques posteriores necesitan los anteriores. Los resultados aparecen debajo del código.
-# MAGIC El script descargar.py obtiene por API las siete columnas utilizadas, pagina por identificador y comprueba el total antes de guardar el CSV en el volumen.
+# MAGIC **Objetivo:** identificar los meses y distritos con más reportes y comparar la evolución de limpieza con la de basura y recolección.
+# MAGIC Se consultó la [API pública de NYC Open Data para las solicitudes 311](https://data.cityofnewyork.us/resource/erm2-nwe9.json). El servicio devuelve registros en JSON. El filtro agency = DSNY selecciona los asignados al Departamento de Sanidad entre las dependencias de la ciudad.
 
 # COMMAND ----------
 
@@ -65,8 +65,8 @@ def descargar(mes, destino):
 
 # MAGIC %md
 # MAGIC ## Los doce archivos
-# MAGIC URL indica a qué servicio se conecta Python y FIELDS enumera las siete columnas que pide. Definir descargar() prepara la función; la descarga ocurre al llamarla. $where filtra por agencia y fecha. $select pide los campos; $order estabiliza el orden por folio; $offset salta las filas ya recibidas.
-# MAGIC La celda siguiente recorre los meses 1 a 12. Con actualizar = no usa el CSV existente. Si falta, intenta descargarlo. Con sí vuelve a consultar la fuente. Path representa una ruta y archivos reúne las doce rutas para Spark.
+# MAGIC Se filtra por mes de creación y agencia, se ordena por folio y se solicitan páginas de hasta 10 000 registros. El conteo previo permite detectar una descarga incompleta.
+# MAGIC El parámetro actualizar = no reproduce la captura guardada; sí solicita los datos vigentes en el portal.
 
 # COMMAND ----------
 
@@ -107,6 +107,9 @@ bronce.printSchema()
 display(bronce.filter(F.col("unique_key").isin("63592824", "63597997")).select(*campos).orderBy("unique_key"))
 display(bronce.select([F.count(F.when(F.col(c).isNull(), 1)).alias(c) for c in campos]))
 display(bronce.groupBy("complaint_type", "descriptor").count().orderBy("complaint_type", "descriptor"))
+# Inventario observado para las quejas de contenedores en los doce meses de DSNY.
+display(bronce.filter(F.col("complaint_type") == "Dumpster Complaint")
+        .groupBy("descriptor").count().orderBy(F.desc("count")))
 
 # COMMAND ----------
 
@@ -131,6 +134,7 @@ assert datos.filter("agency IS NULL OR agency <> 'DSNY' OR try_cast(created_date
 # MAGIC %md
 # MAGIC ## Tipo, detalle y grupo
 # MAGIC La fuente llama Problem al tipo general (complaint_type) y Problem Detail al detalle (descriptor). Se eligieron las etiquetas del inventario mostrado arriba para representar los dos temas asignados. El grupo final, serie, se crea aquí.
+# MAGIC En esta captura se observaron 27 tipos y 84 detalles distintos. En Dumpster Complaint hubo 928 contenedores desbordados, 807 obstrucciones y 183 contenedores pequeños sin tapa. Las etiquetas se revisaron en los doce meses antes de definir las reglas.
 # MAGIC trim elimina espacios. isin prueba si el tipo figura en una lista. El signo & exige ambas condiciones; | acepta cualquiera. Para Dumpster Complaint solo se acepta el detalle Overflowing dumpster. Blocking Sidewalk or Street corresponde a una obstrucción.
 
 # COMMAND ----------
