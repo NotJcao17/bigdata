@@ -1,6 +1,6 @@
 # Residuos en vía pública · Nueva York, 2025
 
-Martínez Garcidueñas Aarón (81424) y Orozco Nieto Juan Carlos (82168). Tópicos de Big Data, tercer parcial.
+Aarón Martínez Garcidueñas (81424) y Juan Carlos Orozco Nieto (82168). Tópicos de Big Data, tercer parcial.
 
 ## Si es la primera vez que abres el proyecto
 
@@ -8,10 +8,10 @@ El 311 es el servicio de atención ciudadana de Nueva York. Cuando alguien repor
 
 | Para qué lo necesitas | Qué abres | Qué haces ahí |
 |---|---|---|
-| Explicar el proyecto al grupo | El archivo [PowerPoint](Residuos_NYC_2025.pptx) | Las diapositivas 3 y 4 explican las reglas; la 5, el procesamiento; la 10, el filtro. |
-| Enseñar cómo obtuvimos las cifras | [El notebook anual en Databricks](https://dbc-b742f173-16f6.cloud.databricks.com/editor/notebooks/366521474074960?o=7474652868528115) | Un notebook es un cuaderno de código: cada bloque puede ejecutar una operación y mostrar su resultado. Para ver la corrida anterior entra al enlace de ejecución de abajo. Para repetirla en el notebook, deja **actualizar = no** y pulsa **Run all**. |
+| Explicar el proyecto al grupo | El archivo [PowerPoint](Residuos_NYC_2025.pptx) | Empieza por los registros originales, los dos ejemplos de contenedor y la división territorial. Después revisa el método y las gráficas. |
+| Enseñar cómo obtuvimos las cifras | [El notebook anual en Databricks](https://dbc-b742f173-16f6.cloud.databricks.com/editor/notebooks/1181651870457882?o=7474652868528115) | Un notebook es un cuaderno de código: cada bloque puede ejecutar una operación y mostrar su resultado. Para ver la corrida anterior entra al enlace de ejecución de abajo. Para repetirla en el notebook, deja **actualizar = no** y pulsa **Run all**. |
 | Explorar las cuatro gráficas | Tableau Reader en Windows y el archivo [Residuos_NYC_2025.twbx](Residuos_NYC_2025.twbx) | En el Explorador, abre la carpeta del proyecto y haz doble clic en el archivo. Si Windows pregunta con qué abrirlo, selecciona **Tableau Reader**. También puedes buscar **Tableau Reader** en Inicio y elegir **Archivo → Abrir**. Los datos están dentro del archivo y se puede volver a abrir después de cerrar Databricks. |
-| Compartir el proyecto con el docente | [Carpeta de GitHub en la rama del proyecto](https://github.com/NotJcao17/bigdata/tree/codex/p3-residuos-nyc-311/P3_residuos_nyc_311) | GitHub guarda los archivos. Una rama es una versión del repositorio con sus propios cambios. Si estás viendo main, en el selector de ramas elige codex/p3-residuos-nyc-311. Para descargar un archivo de GitHub, ábrelo y pulsa **Download raw file**. Un pull request (PR) es una solicitud para revisar e integrar una rama en otra. El enlace a la carpeta funciona directamente. |
+| Compartir con el docente | [Carpeta de entrega en main](https://github.com/NotJcao17/bigdata/tree/main/P3_residuos_nyc_311) | Los archivos se encuentran en la rama principal del repositorio bigdata. |
 
 ## Cómo pasamos de 326 780 a 158 419
 
@@ -37,8 +37,8 @@ En Tableau, **Zona de la ciudad** elige un borough, una de las cinco grandes div
 
 ## Abrir los tres entregables
 
-1. **Presentación.** [Descargar las once diapositivas en PowerPoint](Residuos_NYC_2025.pptx).
-2. **Notebook.** [Abrir en el workspace del equipo](https://dbc-b742f173-16f6.cloud.databricks.com/editor/notebooks/366521474074960?o=7474652868528115) · [Ejecución anual con resultados](https://dbc-b742f173-16f6.cloud.databricks.com/?o=7474652868528115#job/15703177002488/run/606560048366389) · [Código fuente](proyecto_2025.py).
+1. **Presentación.** [Descargar la presentación en PowerPoint](Residuos_NYC_2025.pptx).
+2. **Notebook.** [Abrir en el workspace del equipo](https://dbc-b742f173-16f6.cloud.databricks.com/editor/notebooks/1181651870457882?o=7474652868528115) · [Ejecución anual con resultados](https://dbc-b742f173-16f6.cloud.databricks.com/?o=7474652868528115#job/15703177002488/run/606560048366389) · [Código fuente](proyecto_2025.py).
 3. **Dashboard.** Descarga [el libro empaquetado de Tableau](Residuos_NYC_2025.twbx) y ábrelo con Tableau Desktop o Reader. Contiene una extracción Hyper de [la tabla agregada anual](tableau_2025.csv). Puedes abrirlo sin una conexión activa a Databricks.
 
 ## La pregunta y los resultados

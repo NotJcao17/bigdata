@@ -1,7 +1,7 @@
 # Databricks notebook source
 # MAGIC %md
 # MAGIC # Residuos en vía pública · Piloto de enero de 2025
-# MAGIC **Martínez Garcidueñas Aarón y Orozco Nieto Juan Carlos** · Clima y ambiente.
+# MAGIC **Aarón Martínez Garcidueñas y Juan Carlos Orozco Nieto** · Clima y ambiente.
 # MAGIC ¿Cómo variaron las quejas por basura y limpieza durante 2025 y en qué áreas se concentraron?
 # MAGIC Este piloto comprueba la clasificación y el flujo para un mes. Una unidad es una solicitud distinta, fechada por su creación en hora local.
 # MAGIC Las dos series proceden de [NYC 311](https://data.cityofnewyork.us/d/erm2-nwe9), restringido al Departamento de Sanidad (DSNY).
