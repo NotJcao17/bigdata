@@ -15,7 +15,7 @@ El 311 es el servicio de atención ciudadana de Nueva York. Cuando alguien repor
 
 ## Databricks, paso a paso
 
-**Workspace → tu carpeta de usuario → bigdata → P3_residuos_nyc_311 → proyecto_2025.** Es un notebook, un cuaderno que intercala texto, instrucciones de Python o SQL y resultados. El otro cuaderno, piloto_enero, sirvió para ensayar con un mes. Antes se ejecutó desde una carpeta independiente del usuario; la ubicación de la entrega es ahora la que está dentro de bigdata.
+**Workspace → tu carpeta de usuario → bigdata → P3_residuos_nyc_311 → proyecto_2025.** Es un notebook, un cuaderno que intercala texto, instrucciones de Python o SQL y resultados. El otro cuaderno, piloto_enero, sirvió para ensayar con un mes. La carpeta de prueba externa se eliminó. La ubicación de la entrega está dentro de bigdata.
 
 1. Abre proyecto_2025 con el enlace de arriba. Deja **actualizar = no** para usar los mismos archivos del análisis. Si la interfaz pide elegir cómputo, selecciona **Serverless**. El cómputo es la máquina que hará las operaciones.
 2. Pulsa **Run all / Ejecutar todo**. Databricks recorre las celdas de arriba abajo. Las de texto explican y las de código trabajan. El botón triangular junto a una celda ejecuta solo esa celda. Si empiezas por la mitad en una sesión nueva, pueden faltar variables creadas más arriba.
@@ -45,7 +45,7 @@ Ruta completa de los archivos mensuales: `/Volumes/workspace/p3_residuos_nyc_311
 
 ## Qué traía un registro original
 
-El [catálogo técnico oficial](https://data.cityofnewyork.us/api/views/erm2-nwe9) enumera **44 campos más 4 campos geográficos calculados por el portal**. La consulta de este trabajo pide siete. Los datos descargados conservan los valores originales de esas siete columnas, incluida la hora. Ejemplos reales:
+El [catálogo técnico oficial](https://data.cityofnewyork.us/api/views/erm2-nwe9) enumera **44 campos más 4 campos geográficos calculados por el portal**. La consulta de este trabajo pide siete campos a la API pública de NYC Open Data para el registro 311; DSNY identifica a la dependencia responsable en la columna agency. Los datos descargados conservan los valores originales de esas siete columnas, incluida la hora. Ejemplos reales:
 
 | Campo de la API | Significado | Folio incluido | Folio excluido |
 |---|---|---|---|
@@ -139,7 +139,7 @@ En Tableau, **Zona de la ciudad** elige un borough, una de las cinco grandes div
 ## Abrir los tres entregables
 
 1. **Presentación.** [Descargar la presentación en PowerPoint](Residuos_NYC_2025.pptx).
-2. **Notebook.** [Abrir en el workspace del equipo](https://dbc-b742f173-16f6.cloud.databricks.com/editor/notebooks/1181651870457882?o=7474652868528115) · [Ejecución anual con resultados](https://dbc-b742f173-16f6.cloud.databricks.com/?o=7474652868528115#job/470703028953509/run/366932099062126) · [Código fuente](proyecto_2025.py).
+2. **Notebook.** [Abrir en el workspace del equipo](https://dbc-b742f173-16f6.cloud.databricks.com/editor/notebooks/1181651870457882?o=7474652868528115) · [Ejecución anual con resultados](https://dbc-b742f173-16f6.cloud.databricks.com/?o=7474652868528115#job/341449618474848/run/780667326272428) · [Código fuente](proyecto_2025.py).
 3. **Dashboard.** Descarga [el libro empaquetado de Tableau](Residuos_NYC_2025.twbx) y ábrelo con Tableau Desktop o Reader. Contiene una extracción Hyper de [la tabla agregada anual](tableau_2025.csv). Puedes abrirlo sin una conexión activa a Databricks.
 
 ## La pregunta y los resultados
@@ -203,4 +203,7 @@ El notebook procesó 26 370 solicitudes únicas de DSNY. Las reglas incluyeron 1
 [Ejecución del piloto en Databricks](https://dbc-b742f173-16f6.cloud.databricks.com/?o=7474652868528115#job/709350192242428/run/482638837427913).
 
 
+
+
+[Revisión criterio por criterio de la rúbrica](REVISION_RUBRICA.md).
 

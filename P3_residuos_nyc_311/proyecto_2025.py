@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # Residuos en vía pública · Nueva York, 2025
 # MAGIC **Aarón Martínez Garcidueñas y Juan Carlos Orozco Nieto** · Clima y ambiente.
@@ -175,6 +179,7 @@ guardar(plata, "clasificado_2025")
 # MAGIC %md
 # MAGIC ## Agregación y conciliación
 # MAGIC Cada fila exportada representa un mes, borough, distrito, serie y tipo. En Tableau se utiliza SUM(cantidad).
+
 # COMMAND ----------
 
 oro = spark.sql(f"""SELECT mes, borough, distrito, serie, tipo, COUNT(*) AS cantidad
