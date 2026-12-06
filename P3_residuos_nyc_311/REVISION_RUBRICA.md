@@ -8,12 +8,12 @@ Los puntos indican el peso de cada criterio. La calificación y la evaluación o
 
 | Criterio | Puntos | Evidencia |
 |---|---:|---|
-| Planteamiento del problema | 3 | Diapositivas 1–2: integrantes, contexto del 311 y pregunta temporal y territorial. La 13 explica la utilidad y el límite de los conteos. |
+| Planteamiento del problema | 3 | Diapositivas 1–2: integrantes, contexto del 311 y pregunta temporal y territorial. La 12 explica la utilidad y el límite de los conteos. |
 | Arquitectura de la solución | 3 | Diapositiva 7: diagrama desde NYC 311 hasta Tableau; volumen, PySpark, SQL y tablas Delta. |
 | Metodología | 2 | Diapositivas 3–7: campos descargados, ejemplos reales, reglas de selección, distritos, revisión del folio y agregación. |
 | Presentación e interpretación de resultados | 3 | Diapositivas 8–11: tendencia, comparación de series, distritos y tipos. Cada gráfica tiene interpretación numérica. |
-| Conclusiones | 2 | Diapositiva 13: julio y Queens 12; alcance de una medición basada en reportes ciudadanos. |
-| Calidad del material | 2 | PPTX editable de 13 diapositivas, títulos breves, cuatro gráficas, fuentes y un registro real explicado campo a campo. |
+| Conclusiones | 2 | Diapositiva 12: julio y Queens 12; alcance de una medición basada en reportes ciudadanos. |
+| Calidad del material | 2 | PPTX editable de 12 diapositivas, títulos breves, cuatro gráficas, fuentes y un registro real explicado campo a campo. |
 | Dominio individual | 5 | Se acredita en vivo. Cada integrante debe poder explicar el filtro DSNY, justificar una inclusión y una exclusión, leer el GROUP BY y demostrar el filtro Queens. |
 
 ## Notebook · 60 puntos

@@ -128,7 +128,7 @@ La consigna indicó los temas «limpieza» y «basura y recolección». Los dos 
 | Basura y recolección | Residential Disposal Complaint | Basura frente a otra vivienda, contenedores dejados después de la recolección, contenedores sacados demasiado pronto o residuos sacados fuera del horario. |
 | Fuera del análisis | Cualquier otro tipo o detalle | Por ejemplo, instalar una papelera, grafiti, nieve o hielo, o una queja que solo dice que el hogar no separó sus residuos. |
 
-El resultado fueron **69 168 de limpieza + 89 251 de basura y recolección = 158 419 reportes incluidos**. Los otros **168 361** corresponden a solicitudes fuera de esa selección. El código comprueba que los folios sean únicos después de quitar duplicados exactos y que ninguno entre en ambos grupos. Si falta el distrito válido, el reporte todavía cuenta para la ciudad. Eso ocurrió con 2 329 reportes.
+El resultado fueron **69 168 de limpieza + 89 251 de basura y recolección = 158 419 reportes incluidos**. Los otros **168 361** corresponden a solicitudes fuera de esa selección. El código comprueba que los folios sean únicos después de quitar duplicados exactos y que ninguno entre en ambos grupos. Si falta el distrito válido, el reporte todavía cuenta para la ciudad. Eso ocurrió con 2 329 reportes. Por ejemplo, 673 indicaban QUEENS como zona y UNSPECIFIED QUEENS como distrito. Se suman al total de Queens, pero no al de Queens 12 ni al de ningún otro distrito comunitario.
 
 ## Un ejemplo que puedes explicar en clase
 
